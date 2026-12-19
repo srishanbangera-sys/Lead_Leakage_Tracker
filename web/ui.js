@@ -26,6 +26,7 @@ async function refresh(){
     const next=await request('/state')
     if(id!==revision)return
     data=next
+    for(const id of ['add','import','settings'])$(id).disabled=false
     $('error').textContent=data.error
     const owner=$('owner').value
     $('owner').innerHTML='<option value="">All owners</option>'+options(owners())
@@ -36,6 +37,7 @@ async function refresh(){
 const owners=()=>[...new Set(data.leads.map(l=>l.owner))].sort()
 const group=(result,items=data.leads)=>items.filter(l=>!result||l.result===result)
 function go(target,filter='',owner=''){
+  if(!data)return
   page=target
   if(typeof location!=='undefined')history.replaceState(null,'','#'+target.toLowerCase())
   $('result').value=filter
@@ -55,7 +57,7 @@ function metrics(){
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page))
-  $('connection').textContent=['IST',data.sheet?'Google Sheets configured':'CSV import',data.channel==='SMTP'?'SMTP configured':'Local test inbox'].join(' · ')
+  $('connection').textContent=['IST',data.sheet?'Google Sheets configured':'CSV import',data.channel==='SMTP'?'SMTP configured':data.messages.some(m=>m.channel==='SMTP')?'Local inbox + email history':'Local inbox'].join(' · ')
   $('heading').textContent=({Overview:'Follow-up overview',Leads:'All leads',Reports:'Leakage report',Reminders:'Reminder history'})[page]
   $('settings').textContent=`Follow-up window · ${data.hours} hours ⚙`
   $('panel').hidden=['Reports','Reminders'].includes(page)
@@ -93,9 +95,24 @@ function reports(){
   }).join('')}</section>`
 }
 function inbox(){
-  return `<section class="card"><div class="bar"><h2>${data.channel}</h2><button id="scan">Check now</button></div>
-    <p class="pad">Automatic checks every 30 seconds · One reminder per missed deadline. ${data.channel==='SMTP'?'Showing SMTP submissions.':'Local delivery only. No external email is sent.'} Latest 200 messages.</p>
-    ${data.messages.map(m=>`<div class="pad"><small>${m.channel} · ${date(m.sent)}</small><h2>${esc(m.subject)}</h2><p>${esc(m.body)}</p></div>`).join('')||'<div class="pad">No reminders yet.</div>'}</section>`
+  // Both workers record the same deadline with different channel prefixes.
+  const groups=new Map()
+  for(const m of data.messages){
+    const key=m.event.slice(m.channel.length+1)
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(m)
+  }
+  const smtp=data.channel==='SMTP'
+  const description=smtp?'Check now submits new reminders by email.':
+    'Check now updates the local inbox. If the separate Gmail worker is running, it checks new deadlines automatically.'
+  const items=[...groups.values()].map(copies=>{
+    const first=copies[0]
+    const channels=copies.map(m=>`<span>${m.channel==='SMTP'?'Email accepted by SMTP':'Local inbox'} · ${date(m.sent)}</span>`).join('')
+    return `<article class="pad"><div class="receipts">${channels}</div><h2>${esc(first.subject)}</h2><p>${esc(first.body)}</p></article>`
+  })
+  return `<section class="card"><div class="bar"><h2>Delivery history</h2><button id="scan">Check now</button></div>
+    <p class="pad">Checks every 30 seconds. ${description} Latest 200 deliveries grouped by deadline.</p>
+    ${items.join('')||'<div class="pad">No reminders yet.</div>'}</section>`
 }
 document.onclick=async e=>{
   const b=e.target.closest('button')
@@ -105,15 +122,17 @@ document.onclick=async e=>{
   if('owner' in d)go('Leads','Overdue',owners()[d.owner])
   if('index' in d)edit(data.leads[d.index])
   if(b.id==='pull'){
+    if($('submit').disabled)return
+    $('submit').disabled=true
     b.disabled=true
     try{
       const r=await request('/sheet',{})
-      dialog.close()
       go('Leads')
       await refresh()
+      dialog.close()
       toast(r.added+' added · '+r.skipped+' existing IDs skipped')
     }catch(err){$('warning').textContent=err.message}
-    finally{b.disabled=false}
+    finally{b.disabled=false;$('submit').disabled=false}
   }
   if(b.id==='scan'){
     b.disabled=true
@@ -121,8 +140,10 @@ document.onclick=async e=>{
     catch(err){toast(err.message)}finally{b.disabled=false}
   }
 }
-$('close').onclick=()=>dialog.close()
+$('close').onclick=()=>{if(!$('submit').disabled)dialog.close()}
+dialog.oncancel=e=>{if($('submit').disabled)e.preventDefault()}
 function modal(title,fields,label,save){
+  if(!data||dialog.open)return
   $('modalTitle').textContent=title
   $('fields').innerHTML=fields
   $('submit').textContent=label
@@ -130,11 +151,12 @@ function modal(title,fields,label,save){
   dialog.showModal()
   dialog.querySelector('form').onsubmit=async e=>{
     e.preventDefault()
+    if($('submit').disabled)return
     $('submit').disabled=true
     try{
       const message=await save(Object.fromEntries(new FormData(e.target)))
-      dialog.close()
       await refresh()
+      dialog.close()
       toast(message)
     }catch(err){$('warning').textContent=err.message}
     finally{$('submit').disabled=false}
