@@ -98,3 +98,41 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(self.c.post("/sheet").json()["skipped"], 10)
         with patch("sheets.fetch_csv", side_effect=PermissionError):
             self.assertEqual(self.c.post("/sheet").status_code, 502)
+
+    def test_landing_and_workspace(self):
+        landing = self.c.get("/").text
+        self.assertIn("Every lead deserves", landing)
+        self.assertNotIn("login", landing.lower())
+        self.assertIn('href="/workspace"', landing)
+        self.assertIn('href="/workspace#reports"', landing)
+        self.assertIn('id="rows"', self.c.get("/workspace").text)
+        for asset in ("landing.css", "mark.svg"):
+            self.assertEqual(self.c.get("/assets/" + asset).status_code, 200)
+
+    def test_gmail_self_only(self):
+        import connect
+        with patch.dict(os.environ, TEST_INBOX="other@example.invalid"), \
+                patch("connect.smtplib.SMTP") as smtp:
+            connect.gmail("Me@gmail.com", "abcd efgh ijkl mnop")
+            client = smtp.return_value.__enter__.return_value
+            client.starttls.assert_called_once()
+            client.login.assert_called_once_with("me@gmail.com", "abcdefghijklmnop")
+            client.send_message.assert_not_called()
+            self.assertEqual(os.environ["TEST_INBOX"], "me@gmail.com")
+            self.assertEqual(os.environ["SMTP_FROM"], "me@gmail.com")
+            connect.local_mail()
+            self.assertIsNone(app.SMTP)
+            self.assertNotIn("SMTP_PASSWORD", os.environ)
+
+    def test_bad_credentials(self):
+        import connect
+        with self.assertRaises(ValueError):
+            connect.gmail("me@gmail.com", "short")
+        with self.assertRaises(ValueError):
+            connect.gmail("me@gmail.com, other@example.org", "abcdefghijklmnop")
+
+    def test_sheet_link(self):
+        from connect import parse_sheet
+        self.assertEqual(parse_sheet("https://docs.google.com/spreadsheets/d/abc-123/edit?usp=drivesdk"), "abc-123")
+        with self.assertRaises(ValueError):
+            parse_sheet("https://example.invalid/abc")

@@ -5,3 +5,7 @@ __pycache__/
 *.sqlite*
 credentials*.json
 demo/
+
+client_secret*.json
+token*.json
+service-account*.json

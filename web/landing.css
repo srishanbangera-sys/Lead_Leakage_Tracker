@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+:root{--purple:#5621ed;--ink:#191724;--muted:#656276;--line:#eae8f1;scroll-behavior:smooth}
+body{margin:0;padding:clamp(10px,2.8vw,48px);background:linear-gradient(129deg,#4700e7,#6327fb 64%,#4015cd);font:15px/1.55 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+main{max-width:1540px;margin:auto;background:#f8f8fb;border-radius:clamp(18px,2.4vw,40px);overflow:hidden;padding:0 5%;box-shadow:0 24px 90px #26009b55}
+a{text-decoration:none;color:inherit}
+a:focus-visible{outline:3px solid #976aff;outline-offset:5px}
+header,nav,.logo,.buttons,.pill,.outline,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:24px 1%}
+.logo{font-size:25px;letter-spacing:-1.25px;gap:9px;font-weight:750}
+nav{gap:clamp(18px,3vw,50px);font-size:14px;color:#4e4b5b}
+nav a:hover,footer a:hover,h3 span,em{color:var(--purple)}
+.pill,.outline{justify-content:center;gap:15px;border-radius:40px;font-weight:600;transition:background .2s,transform .2s;padding:13px 24px;line-height:1.4}
+.pill{color:white;background:var(--purple);box-shadow:0 4px 10px #521bc018}
+.pill:hover{background:#4213cc;transform:translateY(-2px)}
+header .pill{font-size:13px;padding:10px 19px}
+.outline{border:1px solid #dedbe9;background:white}
+.outline:hover{background:#f5f2ff}
+span{font-size:1.2em;line-height:1}
+.hero{text-align:center;background:linear-gradient(180deg,#fff 55%,#fbfaff);border-radius:22px;padding:clamp(44px,5vw,86px) 14px 0;border:1px solid #efedf4;box-shadow:0 14px 35px #2f127407,0 2px 4px #160d3604}
+.badge{display:inline-flex;align-items:center;border-radius:30px;font-weight:600;font-size:12px;color:#5226c4;background:#f8f5ff;border:1px solid #e3dafa;padding:5px 14px;gap:9px}
+i{width:7px;height:7px;background:#6936ee;border-radius:50%;box-shadow:0 0 0 3px #e6ddff}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(42px,6vw,96px);letter-spacing:-.068em;line-height:1.02;font-weight:550;margin:21px 0 17px}
+em{font-style:normal}
+p{color:var(--muted)}
+.hero p{font-size:clamp(15px,1.25vw,19px)}
+.buttons{justify-content:center;gap:12px;margin-top:25px}
+figure{max-width:940px;margin:clamp(46px,5vw,75px) auto 18px;height:clamp(170px,15vw,245px);position:relative}
+svg{width:100%;height:100%;display:block}
+.point{width:13px;height:13px;position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:white;border:2px solid #6741ce;border-radius:50%;box-shadow:0 0 0 4px #764aea0c}
+.focus{background:#6328f3;border-color:white;box-shadow:0 0 0 2px #6735f0,0 0 0 8px #6735f012}
+b{font-size:13px;font-weight:550;position:absolute;top:19px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#514672}
+.high b{top:auto;bottom:20px}
+.focus b{color:var(--purple)}
+#workflow{padding:clamp(48px,5vw,90px) 2%}
+h2{text-align:center;font-size:clamp(26px,2.5vw,42px);font-weight:550;letter-spacing:-.05em;line-height:1.15}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px}
+.steps a{padding:10px 9%;border-left:1px solid #dddbe9}
+.steps a:first-child{border:0}
+.steps a:hover h3{color:var(--purple)}
+small{color:var(--purple);text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:700}
+h3{font-size:20px;letter-spacing:-.04em;margin:10px 0 6px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:800px){
+nav,.wide{display:none}
+main{padding:0 3%}
+.steps{grid-template-columns:1fr;margin-top:20px}
+.steps a{border-left:0;border-top:1px solid var(--line);padding:20px 4%}
+header{padding:17px 2%}
+h1{font-size:clamp(31px,8.2vw,60px)}
+.buttons{gap:7px}
+.pill,.outline,header .pill{font-size:12px;gap:7px;padding:11px 14px}
+figure{height:154px;margin-bottom:15px}
+b{font-size:11px;white-space:normal;width:68px;line-height:1.25}
+.point{width:10px;height:10px}
+footer{font-size:11px}
+}
+@media(max-width:420px){.buttons a{padding:11px 10px}.buttons span{display:none}.logo{font-size:21px}.hero p{font-size:14px}.hero{padding-inline:8px}}
+@media(prefers-reduced-motion:no-preference){
+.plot{stroke-dasharray:1100;animation:draw 1.1s ease-out}
+@keyframes draw{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
+}

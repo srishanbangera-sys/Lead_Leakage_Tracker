@@ -13,6 +13,9 @@ from playwright.sync_api import sync_playwright, expect
 def run(browser):
     mobile = browser.new_page(viewport={"width": 375, "height": 812})
     mobile.goto("http://127.0.0.1:8063")
+    assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    mobile.screenshot(path="demo/landing-mobile.png", full_page=True)
+    mobile.locator(".buttons .pill").click()
     expect(mobile.locator(".stat")).to_have_count(4)
     assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
     mobile.screenshot(path="demo/mobile.png", full_page=True)
@@ -25,6 +28,9 @@ def run(browser):
     page.set_default_timeout(6000)
     start = time.monotonic()
     page.goto("http://127.0.0.1:8063")
+    page.screenshot(path="demo/landing.png", full_page=True)
+    page.wait_for_timeout(3500)
+    page.locator(".buttons .pill").click()
     find = page.locator
 
     def step(seconds, control=None):
