@@ -1,0 +1,90 @@
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+import app
+
+
+class WorkspaceTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        config = patch.multiple(app, DB=temp.name + "/db", SMTP=None, CHANNEL="Test inbox")
+        config.start()
+        self.addCleanup(config.stop)
+        app.initialize()
+        app.api.state.error = ""
+        self.c = TestClient(app.api, headers={"X-Tracker": "1"})
+        self.addCleanup(self.c.close)
+
+    def state(self):
+        return self.c.get("/state").json()
+
+    def lead(self, key):
+        return next(l for l in self.state()["leads"] if l["lead_id"] == key)
+
+    def edit(self, lead, action):
+        version = "|".join([lead["status"], lead["last_contacted_at"] or "", lead["owner"]])
+        return self.c.post("/update", json=dict(id=lead["lead_id"], owner="Sam",
+                           version=version, action=action))
+
+    def test_assets(self):
+        for path in ("/", "/assets/ui.js", "/assets/style.css"):
+            self.assertEqual(self.c.get(path).status_code, 200)
+
+    def test_follow_up(self):
+        key = self.c.post("/leads", json=dict(name="Sample", owner="", age=72)).json()["id"]
+        lead = self.lead(key)
+        self.assertEqual(lead["result"], "Overdue")
+        self.assertEqual(self.edit(lead, "Contacted").status_code, 200)
+        self.assertEqual(self.edit(lead, "Lost").status_code, 409)
+        self.assertEqual(self.lead(key)["result"], "On track")
+        self.assertEqual(self.edit(self.lead(key), "Won").status_code, 200)
+        app.initialize()
+        self.assertEqual(self.lead(key)["result"], "Closed")
+        self.assertEqual(self.edit(self.lead(key), "Reopen").status_code, 200)
+        self.assertEqual(self.lead(key)["result"], "On track")
+
+    def test_reminders(self):
+        self.assertEqual(self.c.post("/scan").json()["count"], 5)
+        app.initialize()
+        self.assertEqual(app.scan(), (0, ""))
+        self.assertEqual(len(self.state()["messages"]), 5)
+        self.assertNotIn("Sahyadri", str(self.state()["messages"]))
+
+    def test_smtp_failure_and_retry(self):
+        with patch.object(app, "SMTP", "example.invalid"), patch.object(app, "send") as send:
+            send.side_effect = OSError()
+            self.assertTrue(app.scan()[1])
+            self.assertFalse(self.state()["messages"])
+            send.side_effect = None
+            self.assertEqual(app.scan(), (5, ""))
+
+    def test_mail_route(self):
+        with patch.dict(os.environ, SMTP_FROM="a@example.org", TEST_INBOX="test@example.org",
+                        SMTP_USER="test", SMTP_PASSWORD="dummy", SMTP_PORT="587"), \
+                patch("app.smtplib.SMTP") as smtp:
+            app.send("test", "demo")
+            client = smtp.return_value.__enter__.return_value
+            client.starttls.assert_called_once()
+            self.assertEqual(client.send_message.call_args.args[0]["To"], "test@example.org")
+
+    def test_window_and_export(self):
+        self.assertEqual(self.c.post("/settings?hours=0").status_code, 422)
+        self.assertIn("L-1001", self.c.get("/report?owner=Asha").text)
+        self.assertNotIn("L-1003", self.c.get("/report?owner=Asha").text)
+        self.c.post("/settings?hours=720")
+        self.assertEqual(len(self.c.get("/report").text.splitlines()), 1)
+
+    def test_sheet(self):
+        data = (app.ROOT / "sample_leads.csv").read_bytes().replace(b"L-", b"S-")
+        self.assertEqual(self.c.post("/import", content=data+b"bad,row").status_code, 422)
+        self.assertEqual(self.c.post("/import", content=data).json()["added"], 10)
+        self.assertEqual(self.c.post("/import", content=data).json()["skipped"], 10)
+
+    def test_invalid(self):
+        self.assertEqual(self.c.post("/leads", json=dict(name=" ",owner="",age=0)).status_code,422)
+        self.assertEqual(TestClient(app.api).post("/scan").status_code,403)
