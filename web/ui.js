@@ -123,7 +123,7 @@ document.onclick=async e=>{
   if('index' in d)edit(data.leads[d.index])
   if(b.id==='pull'){
     if($('submit').disabled)return
-    $('submit').disabled=true
+    $('submit').disabled=true;$('search').disabled=true
     b.disabled=true
     try{
       const r=await request('/sheet',{})
@@ -132,7 +132,7 @@ document.onclick=async e=>{
       dialog.close()
       toast(r.added+' added · '+r.skipped+' existing IDs skipped')
     }catch(err){$('warning').textContent=err.message}
-    finally{b.disabled=false;$('submit').disabled=false}
+    finally{b.disabled=false;$('submit').disabled=false;$('search').disabled=false}
   }
   if(b.id==='scan'){
     b.disabled=true
@@ -152,14 +152,14 @@ function modal(title,fields,label,save){
   dialog.querySelector('form').onsubmit=async e=>{
     e.preventDefault()
     if($('submit').disabled)return
-    $('submit').disabled=true
+    $('submit').disabled=true;$('search').disabled=true
     try{
       const message=await save(Object.fromEntries(new FormData(e.target)))
       await refresh()
       dialog.close()
       toast(message)
     }catch(err){$('warning').textContent=err.message}
-    finally{$('submit').disabled=false}
+    finally{$('submit').disabled=false;$('search').disabled=false}
   }
 }
 const ownerField=(v='')=>`<label>Owner<input name="owner" list="team" maxlength="60" placeholder="Unassigned" value="${esc(v)}"></label><datalist id="team">${options(owners())}</datalist>`
