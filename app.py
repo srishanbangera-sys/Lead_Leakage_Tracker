@@ -90,16 +90,22 @@ def send(subject, body):
         client.send_message(message)
 
 
+def pending(db):
+    recorded = {row[0] for row in db.execute("SELECT event FROM mail")}
+    result = []
+    for lead in analyze(db):
+        if lead.result == t.OVERDUE:
+            event = f"{CHANNEL}:{lead.lead_id}:{lead.due_at.isoformat()}"
+            if event not in recorded:
+                result.append((event, lead))
+    return result
+
+
 def scan():
     # Serialize checks with edits, including simultaneous manual and timer runs.
     count = 0
     with transaction() as db:
-        for lead in analyze(db):
-            if lead.result != t.OVERDUE:
-                continue
-            event = f"{CHANNEL}:{lead.lead_id}:{lead.due_at.isoformat()}"
-            if db.execute("SELECT 1 FROM mail WHERE event=?", (event,)).fetchone():
-                continue
+        for event, lead in pending(db):
             subject = " ".join(f"Follow up with {lead.lead_name} ({lead.lead_id})".split())
             body = (f"Owner: {lead.owner}\n{lead.reason}. Due {t.format_ist(lead.due_at)}."
                     "\nContact the lead and log the outcome in the tracker.")
@@ -153,6 +159,11 @@ async def guard(request: Request, call_next):
 
 @api.get("/")
 def home():
+    return FileResponse(ROOT / "web/landing.html")
+
+
+@api.get("/workspace")
+def workspace():
     return FileResponse(ROOT / "web/index.html")
 
 

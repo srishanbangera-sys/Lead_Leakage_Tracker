@@ -37,6 +37,7 @@ const owners=()=>[...new Set(data.leads.map(l=>l.owner))].sort()
 const group=(result,items=data.leads)=>items.filter(l=>!result||l.result===result)
 function go(target,filter='',owner=''){
   page=target
+  if(typeof location!=='undefined')history.replaceState(null,'','#'+target.toLowerCase())
   $('result').value=filter
   $('search').value=''
   $('owner').value=owner
@@ -54,6 +55,7 @@ function metrics(){
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page))
+  $('connection').textContent=['IST',data.sheet?'Google Sheets configured':'CSV import',data.channel==='SMTP'?'SMTP configured':'Local test inbox'].join(' · ')
   $('heading').textContent=({Overview:'Follow-up overview',Leads:'All leads',Reports:'Leakage report',Reminders:'Reminder history'})[page]
   $('settings').textContent=`Follow-up window · ${data.hours} hours ⚙`
   $('panel').hidden=['Reports','Reminders'].includes(page)
@@ -156,5 +158,13 @@ $('settings').onclick=()=>modal('Follow-up window',`<p>Applies to all open leads
 $('import').onclick=()=>modal('Import leads',`<p>In Google Sheets choose File → Download → CSV. Use fictional data with unique IDs. Existing IDs will be skipped.</p>${data.sheet?'<button type="button" id="pull">Import from Google Sheets</button>':''}<label>CSV file<input name="csv" type="file" accept=".csv" required></label><p>Use lead_id, lead_name, owner, status, created_at, last_contacted_at. Include a timezone in timestamps.</p>`,'Import CSV',async f=>{
   const r=await request('/import',f.csv);go('Leads');return `${r.added} added · ${r.skipped} existing IDs skipped`
 })
+function openSection(){
+  page=['Overview','Leads','Reminders','Reports'].find(name=>'#'+name.toLowerCase()===location.hash)||'Overview'
+  if(data)go(page)
+}
+if(typeof location!=='undefined'){
+  openSection()
+  window.addEventListener('hashchange',openSection)
+}
 refresh()
 setInterval(()=>{if(!dialog.open&&!document.hidden&&!document.activeElement.matches('select,tbody button:focus-visible'))refresh()},15000)

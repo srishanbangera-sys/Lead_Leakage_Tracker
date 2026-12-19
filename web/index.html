@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Relay · Lead Leakage Tracker</title>
+<link rel="icon" href="/assets/mark.svg"><title>Relay · Lead Leakage Tracker</title>
 <link rel="stylesheet" href="/assets/style.css">
 <header><div class="wrap top">
-<strong><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#8df5c3"/><path d="M7 23L15 10H21L13 23ZM16 23L22 13L26 18L23 23Z" fill="#112a30"/></svg>Relay</strong>
+<a href="/" class="brand" aria-label="Relay home"><img alt="" src="/assets/mark.svg" width="34" height="34">Relay</a>
 <nav><button data-page="Overview">Overview</button><button data-page="Leads">Leads</button><button data-page="Reminders">Reminders</button><button data-page="Reports">Reports</button></nav>
 <span class="account"><b>AM</b>Auraa Media</span></div></header>
 <main class="wrap">
@@ -16,7 +16,7 @@
 <select id="owner" aria-label="Filter owner"></select>
 <select id="result" aria-label="Filter result"><option value="">All results</option><option>Overdue</option><option>On track</option><option>Closed</option></select></div>
 <div id="rows"></div></section>
-<footer>Lead Leakage Tracker · Times in IST <button id="settings"></button></footer></main>
+<footer><span id="connection">Times in IST</span> <button id="settings"></button></footer></main>
 <dialog><form><div class="bar"><h2 id="modalTitle"></h2><button type="button" id="close" aria-label="Close">×</button></div>
 <div id="fields"></div><p id="warning" role="alert"></p><button class="primary" id="submit">Save</button></form></dialog>
 <div role="status" id="toast" hidden></div>

@@ -2,6 +2,8 @@
 
 Local evaluation workspace for a sales team. Use fictional leads only. FastAPI serves the responsive dashboard and API together. SQLite stores the pipeline, reminder history and follow-up window. The original Python classifier handles validation, deadlines and CSV reports.
 
+**[Connect a private Google Sheet and Gmail test inbox](SETUP.md)** with the interactive launcher. This is optional. No Relay account is required.
+
 ## Start on a laptop
 
 Use Python 3.11 or 3.12. Download this branch as a ZIP, extract it, and open a terminal in the folder containing `app.py`. Use a fresh environment. The previous Streamlit command no longer applies.
@@ -13,7 +15,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\activate.bat` in Command Prompt for the first two lines. Open [Relay](http://127.0.0.1:8000) on the same laptop. Leave the terminal running. Ctrl+C stops checks. No account, Node build or external mail service is needed for the local demo.
+On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\activate.bat` in Command Prompt for the first two lines. Open [Relay](http://127.0.0.1:8000) on the same laptop. Choose **Open tracker** or visit [the workspace](http://127.0.0.1:8000/workspace) directly. Leave the terminal running. Ctrl+C stops checks. No account, Node build or external mail service is needed for the local demo.
 
 ## Two-minute acceptance check
 
