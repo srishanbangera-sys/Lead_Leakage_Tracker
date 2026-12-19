@@ -8,43 +8,194 @@
 <link rel="stylesheet" href="/assets/landing.css">
 </head>
 <body>
-<main>
-<header>
-<a class="logo" href="/"><img src="/assets/mark.svg" alt="" width="34" height="34">Relay</a>
-<nav aria-label="Main"><a href="#workflow">How it works</a><a href="/workspace#leads">Leads</a><a href="/workspace#reports">Reports</a></nav>
-<a class="pill" href="/workspace">Open workspace <span>↗</span></a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="logo" href="/">
+      <img src="/assets/mark.svg" alt="" width="32" height="32">
+      <span>Relay</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#workflow">How it works</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="/workspace#leads">Leads</a>
+      <a href="/workspace#reports">Reports</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Switch color theme" title="Toggle theme">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <a class="pill header-cta" href="/workspace">Open workspace <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
 </header>
-<section class="hero">
-<div class="badge"><i></i> Lead leakage tracker</div>
-<h1>Every lead deserves<br>a <em>follow-up.</em></h1>
-<p>See who’s waiting, remind the right person and spot where<br class="wide"> your team is losing leads.</p>
-<div class="buttons"><a class="pill" href="/workspace">Open tracker <span>→</span></a><a class="outline" href="#workflow">How it works <span>↓</span></a></div>
-<figure aria-label="Illustration of a lead progressing from enquiry to follow-up">
-<svg aria-hidden="true" viewBox="0 0 900 202" preserveAspectRatio="none">
-<defs>
-<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8050ff" stop-opacity=".13"/><stop offset="1" stop-color="#8050ff" stop-opacity="0"/></linearGradient>
-<linearGradient id="line"><stop stop-color="#baabf2"/><stop offset=".47" stop-color="#6437ee"/><stop offset="1" stop-color="#4910c9"/></linearGradient>
-</defs>
-<path fill="url(#fade)" d="M90 166 225 78 360 120 513 24 657 102 810 52V202H90Z"/>
-<path class="plot" fill="none" stroke="url(#line)" stroke-width="2" d="M90 166 225 78 360 120 513 24 657 102 810 52"/>
-</svg>
-<div class="point" style="--x:10%;--y:82%"><b>New enquiry</b></div>
-<div class="point high" style="--x:25%;--y:38.6%"><b>Owner assigned</b></div>
-<div class="point" style="--x:40%;--y:59.4%"><b>Follow-up due</b></div>
-<div class="point high focus" style="--x:57%;--y:11.88%"><b>Reminder</b></div>
-<div class="point" style="--x:73%;--y:50.5%"><b>Contact logged</b></div>
-<div class="point high" style="--x:90%;--y:25.74%"><b>Back on track</b></div>
-</figure>
-</section>
-<section id="workflow">
-<h2>From first enquiry to <em>next contact</em></h2>
-<div class="steps">
-<a href="/workspace#leads"><small>01 / Capture</small><h3>Bring leads together <span>↗</span></h3><p>Add a lead or import a sheet, then assign someone to follow up.</p></a>
-<a href="/workspace#reminders"><small>02 / Remind</small><h3>Catch missed replies <span>↗</span></h3><p>Check which deadlines passed and see the reminders sent to your test inbox.</p></a>
-<a href="/workspace#reports"><small>03 / Review</small><h3>Find the gaps <span>↗</span></h3><p>Compare missed first contacts and repeat follow-ups by owner. Export the details as CSV.</p></a>
-</div>
-</section>
-<footer>Relay by Auraa Media <a href="/workspace">Explore sample leads →</a></footer>
+
+<main>
+  <section class="hero-section">
+    <div class="shell">
+      <div class="hero enter">
+        <div class="hero-copy">
+          <div class="badge"><i aria-hidden="true"></i> Lead leakage tracker · Auraa Media</div>
+          <h1>Every lead deserves<br>a <em>follow-up.</em></h1>
+          <p class="hero-sub">See who’s waiting, remind the right person and spot where<br class="wide"> your team is losing leads.</p>
+          <div class="buttons">
+            <a class="pill" href="/workspace">Open tracker <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="outline" href="#workflow">How it works <span class="arrow" aria-hidden="true">↓</span></a>
+          </div>
+          <div class="trust-strip" aria-label="Workspace highlights">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              48h default SLA · Configurable
+            </span>
+            <span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              IST timestamps · Zero silent drops
+            </span>
+            <span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Local workspace · CSV &amp; Sheets intake
+            </span>
+          </div>
+        </div>
+
+        <figure class="hero-figure" aria-label="Illustration of a lead progressing from enquiry to follow-up">
+          <div class="figure-header">
+            <span class="figure-title">Lead lifecycle timeline</span>
+            <span class="figure-tag">Automated SLA tracking</span>
+          </div>
+          <div class="figure-canvas">
+            <svg aria-hidden="true" viewBox="0 0 900 202" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#5b34f0" stop-opacity=".18"/>
+                  <stop offset="1" stop-color="#5b34f0" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="line">
+                  <stop stop-color="#a5b4fc"/>
+                  <stop offset=".48" stop-color="#5b34f0"/>
+                  <stop offset="1" stop-color="#10b981"/>
+                </linearGradient>
+              </defs>
+              <g stroke="currentColor" stroke-opacity="0.06" stroke-width="1">
+                <line x1="60" y1="45" x2="840" y2="45" stroke-dasharray="4 6"/>
+                <line x1="60" y1="100" x2="840" y2="100" stroke-dasharray="4 6"/>
+                <line x1="60" y1="155" x2="840" y2="155" stroke-dasharray="4 6"/>
+              </g>
+              <path fill="url(#fade)" d="M90 166 225 78 360 120 513 24 657 102 810 52V202H90Z"/>
+              <path class="plot" fill="none" stroke="url(#line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M90 166 225 78 360 120 513 24 657 102 810 52"/>
+            </svg>
+            <div class="point" style="--x:10%;--y:82%;--d:150ms"><b>New enquiry</b></div>
+            <div class="point high" style="--x:25%;--y:38.6%;--d:260ms"><b>Owner assigned</b></div>
+            <div class="point" style="--x:40%;--y:59.4%;--d:370ms"><b>Follow-up due</b></div>
+            <div class="point high focus" style="--x:57%;--y:11.88%;--d:480ms"><b>Reminder</b></div>
+            <div class="point" style="--x:73%;--y:50.5%;--d:590ms"><b>Contact logged</b></div>
+            <div class="point high done" style="--x:90%;--y:25.74%;--d:700ms"><b>Back on track</b></div>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section-block">
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="eyebrow">Workflow</span>
+        <h2>From first enquiry to <em>next contact</em></h2>
+        <p>Three steps to keep every prospect moving without manual spreadsheet policing.</p>
+      </div>
+      <div class="steps">
+        <a class="step-card reveal" style="--reveal-delay:0ms" href="/workspace#leads">
+          <div class="step-top">
+            <small>01 / Capture</small>
+            <span class="step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </span>
+          </div>
+          <h3>Bring leads together <span class="arrow" aria-hidden="true">↗</span></h3>
+          <p>Add a lead or import a sheet, then assign someone to follow up.</p>
+        </a>
+        <a class="step-card reveal" style="--reveal-delay:80ms" href="/workspace#reminders">
+          <div class="step-top">
+            <small>02 / Remind</small>
+            <span class="step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
+          </div>
+          <h3>Catch missed replies <span class="arrow" aria-hidden="true">↗</span></h3>
+          <p>Check which deadlines passed and see the reminders sent to your test inbox.</p>
+        </a>
+        <a class="step-card reveal" style="--reveal-delay:160ms" href="/workspace#reports">
+          <div class="step-top">
+            <small>03 / Review</small>
+            <span class="step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+          </div>
+          <h3>Find the gaps <span class="arrow" aria-hidden="true">↗</span></h3>
+          <p>Compare missed first contacts and repeat follow-ups by owner. Export the details as CSV.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="capabilities" class="section-block section-tinted">
+    <div class="shell">
+      <div class="section-head reveal">
+        <span class="eyebrow">Built for clarity</span>
+        <h2>Spot leakage before deals go cold</h2>
+        <p>Every view inside Relay surfaces urgency, ownership, and exact follow-up history.</p>
+      </div>
+      <div class="cap-grid">
+        <article class="cap-card reveal" style="--reveal-delay:0ms">
+          <div class="cap-preview">
+            <span class="mini-pill mini-pill--rose">Overdue · 3d 1h late</span>
+            <span class="mini-pill mini-pill--emerald">On track</span>
+          </div>
+          <h3>Priority-sorted lead queue</h3>
+          <p>Overdue opportunities surface automatically with exact IST deadlines and one-click contact logging.</p>
+        </article>
+        <article class="cap-card reveal" style="--reveal-delay:80ms">
+          <div class="cap-preview">
+            <span class="mini-pill mini-pill--indigo">Local inbox · Synced</span>
+            <span class="mini-pill mini-pill--slate">30s cycle</span>
+          </div>
+          <h3>Deadline-grouped reminders</h3>
+          <p>Automatic background checks deduplicate each deadline so teams never get spammed on repeated scans.</p>
+        </article>
+        <article class="cap-card reveal" style="--reveal-delay:160ms">
+          <div class="cap-preview">
+            <div class="mini-track" aria-hidden="true"><div style="width:62%"></div></div>
+            <span class="mini-meta">2 / 3 overdue</span>
+          </div>
+          <h3>Owner accountability &amp; CSV</h3>
+          <p>Separate missed first contacts from missed repeat follow-ups and export clean spreadsheets per owner.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band reveal">
+    <div class="shell">
+      <div class="cta-card">
+        <div>
+          <h2>Ready to inspect the sample queue?</h2>
+          <p>Launch the local workspace with 10 sample leads, live filtering, reminder checks, and CSV export.</p>
+        </div>
+        <a class="pill" href="/workspace">Explore sample leads <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <span>Relay by Auraa Media · Synthetic demo workspace</span>
+    <a href="/workspace">Explore sample leads →</a>
+  </div>
+</footer>
+
+<script src="/assets/motion.js"></script>
 </body>
 </html>

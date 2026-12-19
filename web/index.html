@@ -1,23 +1,85 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/assets/mark.svg"><title>Relay · Lead Leakage Tracker</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/assets/mark.svg">
+<title>Relay · Lead Leakage Tracker</title>
 <link rel="stylesheet" href="/assets/style.css">
-<header><div class="wrap top">
-<a href="/" class="brand" aria-label="Relay home"><img alt="" src="/assets/mark.svg" width="34" height="34">Relay</a>
-<nav><button data-page="Overview">Overview</button><button data-page="Leads">Leads</button><button data-page="Reminders">Reminders</button><button data-page="Reports">Reports</button></nav>
-<span class="account"><b>AM</b>Auraa Media</span></div></header>
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<header>
+  <div class="wrap top">
+    <a href="/" class="brand" aria-label="Relay home"><img alt="" src="/assets/mark.svg" width="32" height="32"><span>Relay</span></a>
+    <nav aria-label="Workspace sections">
+      <button type="button" data-page="Overview">Overview</button>
+      <button type="button" data-page="Leads">Leads</button>
+      <button type="button" data-page="Reminders">Reminders</button>
+      <button type="button" data-page="Reports">Reports</button>
+    </nav>
+    <div class="top-right">
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Switch color theme" title="Toggle theme">
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <span class="account"><b>AM</b><span>Auraa Media</span></span>
+    </div>
+  </div>
+</header>
 <main class="wrap">
-<section class="title"><div><small><i></i> SAMPLE WORKSPACE</small><h1 id="heading"></h1></div>
-<div class="actions"><button disabled id="import">↥ &nbsp; Import leads</button><button class="primary" disabled id="add">＋ &nbsp; Add lead</button></div></section>
-<div id="error" role="alert"></div><section id="summary"></section>
-<section id="panel" class="card">
-<div class="bar"><h2 id="tabletitle">Lead queue</h2>
-<input type="search" id="search" placeholder="Search leads…" aria-label="Search leads">
-<select id="owner" aria-label="Filter owner"></select>
-<select id="result" aria-label="Filter result"><option value="">All results</option><option>Overdue</option><option>On track</option><option>Closed</option></select></div>
-<div id="rows"></div></section>
-<footer><span id="connection">Times in IST</span> <button disabled id="settings"></button></footer></main>
-<dialog><form><div class="bar"><h2 id="modalTitle"></h2><button type="button" id="close" aria-label="Close">×</button></div>
-<div id="fields"></div><p id="warning" role="alert"></p><button class="primary" id="submit">Save</button></form></dialog>
+  <section class="title">
+    <div class="title-copy">
+      <small id="workspaceBadge"><i aria-hidden="true"></i> SAMPLE WORKSPACE</small>
+      <h1 id="heading">Follow-up overview</h1>
+    </div>
+    <div class="actions">
+      <button type="button" disabled id="import">↥ &nbsp; Import leads</button>
+      <button type="button" class="primary" disabled id="add">＋ &nbsp; Add lead</button>
+    </div>
+  </section>
+  <div id="error" role="alert"></div>
+  <section id="summary"></section>
+  <section id="panel" class="card">
+    <div class="bar">
+      <div class="bar-title">
+        <h2 id="tabletitle">Lead queue</h2>
+        <span id="queueCount" class="queue-count" aria-live="polite"></span>
+      </div>
+      <div class="bar-controls">
+        <div class="search-wrap">
+          <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="search" placeholder="Search leads…" aria-label="Search leads">
+        </div>
+        <select id="owner" aria-label="Filter owner"></select>
+        <select id="result" aria-label="Filter result">
+          <option value="">All results</option>
+          <option>Overdue</option>
+          <option>On track</option>
+          <option>Closed</option>
+        </select>
+      </div>
+    </div>
+    <div id="rows"></div>
+  </section>
+  <footer>
+    <span id="connection">Times in IST</span>
+    <button type="button" disabled id="settings"></button>
+  </footer>
+</main>
+<dialog>
+  <form>
+    <div class="bar">
+      <h2 id="modalTitle"></h2>
+      <button type="button" id="close" aria-label="Close">×</button>
+    </div>
+    <div id="fields"></div>
+    <p id="warning" role="alert"></p>
+    <button class="primary" id="submit">Save</button>
+  </form>
+</dialog>
 <div role="status" id="toast" hidden></div>
-<script src="/assets/ui.js"></script></html>
+<script src="/assets/motion.js"></script>
+<script src="/assets/ui.js"></script>
+</body>
+</html>
