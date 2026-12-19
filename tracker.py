@@ -1,8 +1,4 @@
-"""Lead Leakage Tracker, Stage 1: CSV parsing and follow-up classification.
-
-Standard library only and independent of Streamlit. Google Sheets rows can be
-fed to analyze_leads() later as dicts keyed by the CSV column names.
-"""
+"""CSV validation and follow-up classification for the lead tracker."""
 
 from __future__ import annotations
 
@@ -108,12 +104,15 @@ def read_csv(data: bytes | str) -> tuple[list[dict], str | None]:
 def parse_timestamp(value: str) -> datetime:
     """Parse ISO 8601 with a UTC offset (or Z) and return it in UTC. Raises ValueError."""
     try:
-        parsed = datetime.fromisoformat(value.strip())
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     except ValueError:
         raise ValueError("is not a valid ISO 8601 timestamp") from None
     if parsed.utcoffset() is None:
         raise ValueError("has no timezone offset (use e.g. +05:30 or Z)")
-    return parsed.astimezone(timezone.utc)
+    result = parsed.astimezone(timezone.utc)
+    if result.year < 2:
+        raise ValueError("is outside the supported date range")
+    return result
 
 
 # ------------------------------------------------------------ classification
@@ -217,7 +216,7 @@ def _timestamp(values: dict, column: str, errors: list[str], *, required: bool):
         return None
     try:
         return parse_timestamp(text)
-    except ValueError as exc:
+    except (ValueError, OverflowError) as exc:
         errors.append(f"{column} {text!r} {exc}")
         return None
 
