@@ -68,7 +68,7 @@ def run(browser):
     step(99, "#import")
     find('input[type=file]').set_input_files({
         "name": "Leads.csv", "mimeType": "text/csv",
-        "buffer": Path("sample_leads.csv").read_bytes().replace(b"L-", b"S-")})
+        "buffer": Path("sheet_sample.csv").read_bytes()})
     step(105, "#submit")
     expect(find("tbody tr")).to_have_count(21)
     step(112, '[data-page="Reports"]')

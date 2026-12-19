@@ -102,6 +102,17 @@ document.onclick=async e=>{
   if('filter' in d)go('Leads',d.filter)
   if('owner' in d)go('Leads','Overdue',owners()[d.owner])
   if('index' in d)edit(data.leads[d.index])
+  if(b.id==='pull'){
+    b.disabled=true
+    try{
+      const r=await request('/sheet',{})
+      dialog.close()
+      go('Leads')
+      await refresh()
+      toast(r.added+' added · '+r.skipped+' existing IDs skipped')
+    }catch(err){$('warning').textContent=err.message}
+    finally{b.disabled=false}
+  }
   if(b.id==='scan'){
     b.disabled=true
     try{const r=await request('/scan',{});toast(r.error||`${r.count} new reminders`);await refresh()}
@@ -142,7 +153,7 @@ function edit(l){
 $('settings').onclick=()=>modal('Follow-up window',`<p>Applies to all open leads from creation or last contact. Changing deadlines can trigger new reminders.</p><label>Elapsed hours<input type="number" min="1" max="720" name="hours" value="${data.hours}" required></label>`,'Apply window',async f=>{
   await request('/settings?hours='+f.hours,{});return 'Follow-up window updated'
 })
-$('import').onclick=()=>modal('Import leads',`<p>In Google Sheets choose File → Download → CSV. Use fictional data with unique IDs. Existing IDs will be skipped.</p><label>CSV file<input name="csv" type="file" accept=".csv" required></label><p>Use lead_id, lead_name, owner, status, created_at, last_contacted_at. Include a timezone in timestamps.</p>`,'Import CSV',async f=>{
+$('import').onclick=()=>modal('Import leads',`<p>In Google Sheets choose File → Download → CSV. Use fictional data with unique IDs. Existing IDs will be skipped.</p>${data.sheet?'<button type="button" id="pull">Import from Google Sheets</button>':''}<label>CSV file<input name="csv" type="file" accept=".csv" required></label><p>Use lead_id, lead_name, owner, status, created_at, last_contacted_at. Include a timezone in timestamps.</p>`,'Import CSV',async f=>{
   const r=await request('/import',f.csv);go('Leads');return `${r.added} added · ${r.skipped} existing IDs skipped`
 })
 refresh()

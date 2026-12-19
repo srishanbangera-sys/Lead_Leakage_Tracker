@@ -88,3 +88,13 @@ class WorkspaceTests(unittest.TestCase):
     def test_invalid(self):
         self.assertEqual(self.c.post("/leads", json=dict(name=" ",owner="",age=0)).status_code,422)
         self.assertEqual(TestClient(app.api).post("/scan").status_code,403)
+
+    def test_direct_sheet(self):
+        import csv
+        with (app.ROOT / "sheet_sample.csv").open() as f:
+            rows = [r if r[-1] else r[:-1] for r in csv.reader(f)]
+        with patch("sheets.fetch_csv", return_value=app.sheets.as_csv(rows)):
+            self.assertEqual(self.c.post("/sheet").json()["added"], 10)
+            self.assertEqual(self.c.post("/sheet").json()["skipped"], 10)
+        with patch("sheets.fetch_csv", side_effect=PermissionError):
+            self.assertEqual(self.c.post("/sheet").status_code, 502)

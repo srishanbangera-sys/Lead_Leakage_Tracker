@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import tracker as t
+import sheets
 
 ROOT = Path(__file__).resolve().parent
 DB = os.getenv("TRACKER_DB", str(ROOT / "tracker.db"))
@@ -158,7 +159,7 @@ def home():
 @api.get("/state")
 def state():
     with transaction() as db:
-        return dict(leads=analyze(db), hours=window(db), channel=CHANNEL,
+        return dict(sheet=bool(os.getenv("LEADS_SHEET_ID")), leads=analyze(db), hours=window(db), channel=CHANNEL,
                     error=api.state.error, messages=[dict(r) for r in db.execute(
                         "SELECT * FROM mail ORDER BY sent DESC LIMIT 200")])
 
@@ -244,6 +245,15 @@ async def upload(request: Request):
         if len(data) > 1000000:
             raise HTTPException(413, "CSV exceeds 1 MB.")
     return import_rows(bytes(data))
+
+
+@api.post("/sheet")
+def sheet():
+    try:
+        data = sheets.fetch_csv()
+    except Exception:
+        raise HTTPException(502, "Cannot read Leads. Check Sheets access, credentials and the 1,000-row limit.") from None
+    return import_rows(data)
 
 
 @api.post("/scan")

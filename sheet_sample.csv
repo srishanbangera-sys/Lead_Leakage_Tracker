@@ -1,0 +1,11 @@
+lead_id,lead_name,owner,status,created_at,last_contacted_at
+S-1001,Palm Bay Ceramics,Asha,New,2026-12-14T09:00:00+05:30,
+S-1002,Coral Lane Books,Ravi,NEW,2026-12-19T08:30:00+05:30,
+S-1003,Cedar House Studio,Meera,Contacted,2026-12-12T11:00:00+05:30,2026-12-15T15:30:00+05:30
+S-1004,Willow Garden Café,Ravi,Contacted,2026-12-16T10:00:00+05:30,2026-12-18T16:00:00+05:30
+S-1005,Westport Cycles,Asha,Contacted,2026-12-14T10:00:00+05:30,2026-12-17T10:00:00+05:30
+S-1006,Dawnlight Interiors,,New,2026-12-15T14:00:00+05:30,
+S-1007,Lakeview Foods,Meera,Won,2026-12-05T10:00:00+05:30,2026-12-09T12:00:00+05:30
+S-1008,Seaside Stationery,Ravi,Lost,2026-12-07T10:00:00+05:30,2026-12-08T11:00:00+05:30
+S-1009,Banyan Grove Design,Meera,contacted,2026-12-16T03:30:00Z,2026-12-16T09:30:00Z
+S-1010,Copper Lane Bakery,Asha,Contacted,2026-12-18T09:00:00+05:30,2026-12-19T09:00:00+05:30
