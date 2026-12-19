@@ -99,3 +99,5 @@ td:last-child{text-align:right}
 .stat:first-child:hover{filter:brightness(1.07)}
 #connection{line-height:1.8}
 @media(max-width:400px){nav button{padding:7px 5px}.actions button{font-size:13px}}
+.receipts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.receipts span{font-size:12px;background:#f4f0ff;color:#5136a0;border-radius:8px;padding:4px 9px}

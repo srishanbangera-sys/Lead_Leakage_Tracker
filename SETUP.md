@@ -41,3 +41,7 @@ python connect.py
 Press Enter at either initial connection prompt to skip that service. If Sheets fails, check the API, account, test user, tab name and column format. If email fails, verify the Gmail address and create a fresh app password. Restart the launcher to try again.
 
 Ctrl+C stops the service. Relay keeps the lead records and reminder history in SQLite. The launcher keeps Google credentials in process memory for this run only. Revoke the app password and Google access after evaluation if no longer needed. Use `python app.py` without integration environment variables to return to local mode.
+
+## Ubuntu shortcut
+
+From the project folder run `bash start.sh --sheet 'YOUR_SHEET_LINK'` with the private sample spreadsheet URL. This prepares an isolated Python environment and checks Downloads for a single matching Desktop OAuth client. If there are multiple candidates or no match, enter the correct JSON path locally. After Google approval, this shortcut imports new IDs automatically. Use the optional `--gmail` argument only for your own address. Never pass a password as a command-line argument. Without the sheet option, use the interactive instructions above.
