@@ -136,3 +136,33 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(parse_sheet("https://docs.google.com/spreadsheets/d/abc-123/edit?usp=drivesdk"), "abc-123")
         with self.assertRaises(ValueError):
             parse_sheet("https://example.invalid/abc")
+
+    def test_detect_desktop_client(self):
+        import connect
+        import json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "client_secret_test.json"
+            path.write_text('{"web": {}}')
+            self.assertIsNone(connect.find_client(root))
+            path.write_text(json.dumps({"installed": {
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+                "client_id": "fixture.apps.googleusercontent.com",
+                "client_secret": "fixture"
+            }}))
+            self.assertEqual(connect.find_client(root), path)
+            (root / "client_secret_copy.json").write_text(path.read_text())
+            self.assertIsNone(connect.find_client(root))
+
+    def test_quick_start(self):
+        import connect
+        with patch.dict(os.environ), patch("sys.argv", ["connect.py", "--sheet", "example"]), \
+                patch("connect.find_client", return_value="fixture.json"), \
+                patch("connect.connect_sheet", return_value=(app.ROOT / "sheet_sample.csv").read_text()), \
+                patch("builtins.input", return_value=""), patch("uvicorn.run") as server:
+            connect.main()
+            server.assert_called_once()
+            self.assertEqual(len(self.state()["leads"]), 20)
+            self.assertIsNone(app.SMTP)
