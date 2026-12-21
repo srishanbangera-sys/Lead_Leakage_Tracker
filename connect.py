@@ -5,6 +5,7 @@ import json
 import os
 import re
 import smtplib
+import socket
 import ssl
 import sys
 import warnings
@@ -89,12 +90,26 @@ def local_mail():
         os.environ.pop(key, None)
 
 
+def pick_port(host, preferred):
+    for candidate in (preferred, 8080, *range(preferred + 1, preferred + 20)):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind((host, candidate))
+                return candidate
+            except OSError:
+                continue
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind((host, 0))
+        return sock.getsockname()[1]
+
+
 def main():
     import uvicorn
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--sheet", help="URL or ID of your sample Sheet")
     parser.add_argument("--gmail", help="Your own Gmail address")
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")), help="Local server port")
     args = parser.parse_args()
     local_mail()
     os.environ.pop("LEADS_SHEET_ID", None)
@@ -103,7 +118,7 @@ def main():
     if path:
         print("Found one Google Desktop client in Downloads.")
     else:
-        path = input("Google Desktop OAuth JSON path for the sample Sheet: ").strip().strip('"')
+        path = input("Google Desktop OAuth JSON path for the sample Sheet: ").strip().strip("'\"")
     if path:
         try:
             data = connect_sheet(Path(path).expanduser(), args.sheet)
@@ -113,6 +128,8 @@ def main():
                 print(f"Google Sheets connected. {result['added']} new leads, {result['skipped']} already saved.")
             else:
                 print("Sheet verified. Use Import leads → Import from Google Sheets to add the records.")
+        except ModuleNotFoundError:
+            print("Sheets libraries not installed. Run: python -m pip install -r requirements-sheets.txt")
         except Exception as exc:
             print(f"Sheets unavailable ({type(exc).__name__}). Check the desktop client, access and API. CSV is still available.")
     address = args.gmail or input("Your Gmail address for self-delivery only: ").strip()
@@ -133,8 +150,11 @@ def main():
         except (OSError, ValueError, smtplib.SMTPException, getpass.GetPassWarning):
             local_mail()
             print("Gmail setup stopped. Check your app password, network and Gmail settings. Using the local inbox.")
-    print(f"Delivery: {app.CHANNEL}. Open http://127.0.0.1:8000")
-    uvicorn.run(app.api, host="127.0.0.1", port=8000)
+    port = pick_port("127.0.0.1", args.port)
+    if port != args.port:
+        print(f"Port {args.port} is already in use; using http://127.0.0.1:{port} instead.")
+    print(f"Delivery: {app.CHANNEL}. Open http://127.0.0.1:{port}")
+    uvicorn.run(app.api, host="127.0.0.1", port=port)
 
 
 if __name__ == "__main__":
